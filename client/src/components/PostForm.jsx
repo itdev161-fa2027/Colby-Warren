@@ -70,6 +70,10 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
 
         <div className="form-group">
           <label htmlFor="body">Body</label>
+          <p className="markdown-help">
+            Markdown supported: headings, bold, italics, lists, links, and code
+            blocks.
+          </p>
           <textarea
             id="body"
             name="body"
