@@ -72,7 +72,7 @@ I will also test the existing registration, login, and post CRUD features after 
 
 ## AI Usage
 
-Tools: Copilot
+Tools: Copilot and GitHub
 
 What I used them for:
 
@@ -81,3 +81,113 @@ What I used them for:
 - Organizing the project plan, development tasks, and testing checklist.
 
 How I checked the result: I compared the plan with the professor's Final Project instructions and Enhancement Options document. I will verify the implementation through browser testing and review the code before submitting the completed project.
+
+
+## Final Project Results
+
+Path: B
+
+### Enhancement 1: Markdown Support
+
+Markdown Support was implemented to allow users to format their blog posts using headings, bold text, italic text, ordered and unordered lists, links, and code blocks.
+
+The react-markdown and remark-gfm packages were used to render Markdown content. The remove-markdown package was used to display readable plain-text previews on post cards.
+
+CSS styling was added to improve the appearance of formatted content, including headings, lists, links, inline code, and code blocks.
+
+### Enhancement 2: Post Categories
+
+Post Categories was implemented to allow users to organize their blog posts and filter posts by category.
+
+The available categories are:
+
+- Technology
+- Lifestyle
+- Tutorial
+- Sports
+- Gaming
+- General
+
+The Post model was updated to include a category field. The POST and PUT routes were updated to validate categories, and the GET route was updated to support category filtering.
+
+The front end was updated to include a category dropdown when creating or editing posts, category labels on post cards and post details, and a category filter on the home page.
+
+Older posts without an assigned category display under General.
+
+### Final Testing Results
+
+#### Markdown Support
+
+- Headings, bold text, and italic text displayed correctly.
+- Ordered and unordered lists displayed correctly.
+- Inline code and code blocks displayed using a monospace font.
+- Markdown links rendered correctly.
+- HTML script tags displayed as text during the safety test.
+- Post cards displayed readable previews without unnecessary Markdown symbols.
+- Published Markdown content remained visible to users who were not logged in.
+
+#### Post Categories
+
+- Successfully created a post with the Technology category.
+- Successfully changed the category from Technology to Tutorial.
+- Categories displayed correctly on post cards and post detail pages.
+- Category filtering displayed matching posts.
+- Categories without matching posts displayed an appropriate message.
+- Multiple posts remained visible on the home page.
+- Older posts remained accessible and displayed the General category.
+
+#### Back-End Validation
+
+Postman was used to test category validation directly through the API.
+
+| Test | Expected Result | Actual Result |
+|---|---|---|
+| POST with an invalid category | 400 Bad Request | Passed |
+| POST with a missing category | 400 Bad Request | Passed |
+| PUT with an invalid category | 400 Bad Request | Passed |
+| PUT with a missing category | 400 Bad Request | Passed |
+
+#### Existing Application Features
+
+- Login and logout functionality continued working.
+- Users could create, view, edit, and delete posts during development testing.
+- Visitors could view published posts without logging in.
+- Previously created posts remained accessible.
+
+### Challenges and Solutions
+
+One challenge was ensuring Markdown content displayed correctly without executing unsafe HTML. I used react-markdown and tested a post containing script tags to verify that they displayed as text.
+
+Another challenge was maintaining compatibility with posts created before categories were implemented. I addressed this by using General as the default category for older posts.
+
+I also encountered an authentication error while testing category validation in Postman. I resolved this by providing a valid JWT through the x-auth-token request header. After correcting the authentication issue, the category validation tests returned the expected responses.
+
+### GitHub Progress
+
+Both enhancements were committed and successfully pushed to the final-project branch.
+
+- Complete Enhancement 1: Markdown Support
+- Complete Enhancement 2: Post Categories
+
+### What I Learned
+
+This project helped me improve my understanding of full-stack web development using React, Node.js, Express, and MongoDB. I gained additional experience with third-party packages, database schemas, API validation, category filtering, authentication, and front-end styling.
+
+I also learned the importance of testing both the front end and back end to ensure new features work correctly without breaking existing functionality.
+
+## Final AI Usage
+
+Tools:GitHub and Copilot
+
+What I used them for:
+
+- Reviewing and understanding the final project requirements.
+- Planning and implementing Markdown Support and Post Categories.
+- Reviewing code and troubleshooting errors.
+- Understanding API validation and JWT authentication.
+- Organizing browser and Postman testing.
+- Preparing final project documentation.
+
+How I checked the results:
+
+I reviewed the implementation, tested the application in the browser, and used Postman to verify back-end category validation. I also verified that existing posts remained accessible and that both enhancement commits were successfully pushed to GitHub.
