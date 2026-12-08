@@ -4,14 +4,12 @@
     padding: 2rem;
 }
 
-
 .home-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 2rem;
 }
-
 
 .home-header h1 {
     color: #282c34;
@@ -47,6 +45,48 @@
 
 .auth-message a:hover {
     text-decoration: underline;
+}
+
+/* Category Filter Styling */
+
+.category-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    background-color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.category-filter label {
+    color: #282c34;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.category-filter select {
+    min-width: 180px;
+    padding: 0.65rem 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 4px;
+    background-color: white;
+    color: #282c34;
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.3s;
+}
+
+.category-filter select:focus {
+    outline: none;
+    border-color: #61dafb;
+}
+
+.category-filter select:hover {
+    border-color: #61dafb;
 }
 
 .loading,

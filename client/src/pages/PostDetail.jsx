@@ -95,6 +95,11 @@ const PostDetail = () => {
       </button>
       <article className="post-detail">
         <h1>{post.title}</h1>
+
+        <span className="post-detail-category">
+          {post.category || "General"}
+        </span>
+
         <div className="post-detail-meta">
           <span className="post-detail-author">
             By {post.user?.name || "Unknown"}

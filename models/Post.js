@@ -15,6 +15,19 @@ const PostSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  category: {
+    type: String,
+    enum: [
+      "Technology",
+      "Lifestyle",
+      "Tutorial",
+      "Sports",
+      "Gaming",
+      "General",
+    ],
+    required: true,
+    default: "General",
+  },
   createDate: {
     type: Date,
     default: Date.now,

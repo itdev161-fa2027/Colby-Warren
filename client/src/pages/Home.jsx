@@ -5,39 +5,56 @@ import { getPosts } from "../services/api";
 import { AuthContext } from "../context/authContext";
 import "./Home.css";
 
+const categories = [
+  "All",
+  "Technology",
+  "Lifestyle",
+  "Tutorial",
+  "Sports",
+  "Gaming",
+  "General",
+];
+
 const Home = () => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const { user } = useContext(AuthContext);
 
   useEffect(() => {
+    let active = true;
+
     const fetchPosts = async () => {
       try {
         setLoading(true);
-        const data = await getPosts();
-        setPosts(data);
         setError(null);
+
+        const data = await getPosts(selectedCategory);
+
+        if (active) {
+          setPosts(data);
+        }
       } catch (err) {
-        setError(
-          "Failed to load posts. Make sure the backend server is running.",
-        );
-        console.error(err);
+        if (active) {
+          setError(
+            "Failed to load posts. Make sure the backend server is running.",
+          );
+          console.error(err);
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     };
 
     fetchPosts();
-  }, []);
 
-  if (loading) {
-    return <div className="container loading">Loading posts...</div>;
-  }
-
-  if (error) {
-    return <div className="container error">{error}</div>;
-  }
+    return () => {
+      active = false;
+    };
+  }, [selectedCategory]);
 
   return (
     <div className="container">
@@ -55,17 +72,39 @@ const Home = () => {
           </p>
         )}
       </div>
-      {posts.length === 0 ? (
-        <div className="no-posts">
-          <p>No posts yet. Check back later!</p>
-        </div>
-      ) : (
-        <div className="posts-list">
-          {posts.map((post) => (
-            <PostCard key={post._id} post={post} />
+
+      <div className="category-filter">
+        <label htmlFor="category-filter">Filter by Category:</label>
+        <select
+          id="category-filter"
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
+        >
+          {categories.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
           ))}
-        </div>
-      )}
+        </select>
+      </div>
+
+      <div className="posts-list">
+        {loading ? (
+          <div className="loading">Loading posts...</div>
+        ) : error ? (
+          <div className="error">{error}</div>
+        ) : posts.length === 0 ? (
+          <div className="no-posts">
+            <p>
+              {selectedCategory === "All"
+                ? "No posts yet. Check back later!"
+                : `No posts found in the ${selectedCategory} category.`}
+            </p>
+          </div>
+        ) : (
+          posts.map((post) => <PostCard key={post._id} post={post} />)
+        )}
+      </div>
     </div>
   );
 };

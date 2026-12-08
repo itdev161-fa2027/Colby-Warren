@@ -1,18 +1,34 @@
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import "./PostForm.css";
+import "../pages/PostDetail.css";
+
+const categories = [
+  "Technology",
+  "Lifestyle",
+  "Tutorial",
+  "Sports",
+  "Gaming",
+  "General",
+];
 
 const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
   // Start with the post's values when editing, or empty fields when creating
   const [formData, setFormData] = useState({
     title: initialData?.title || "",
     body: initialData?.body || "",
+    category: initialData?.category || "General",
   });
-  const [errors, setErrors] = useState({});
 
-  const { title, body } = formData;
+  const [errors, setErrors] = useState({});
+  const [activeTab, setActiveTab] = useState("write");
+
+  const { title, body, category } = formData;
 
   const onChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+
     // Clear error for this field when user starts typing
     if (errors[e.target.name]) {
       setErrors({ ...errors, [e.target.name]: "" });
@@ -34,6 +50,10 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
       newErrors.body = "Body must be at least 10 characters";
     }
 
+    if (!categories.includes(category)) {
+      newErrors.category = "Please select a valid category";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -42,10 +62,11 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
     e.preventDefault();
 
     if (!validateForm()) {
+      setActiveTab("write");
       return;
     }
 
-    await onSubmit(title.trim(), body.trim());
+    await onSubmit(title.trim(), body.trim(), category);
   };
 
   return (
@@ -69,21 +90,81 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="body">Body</label>
+          <label htmlFor="category">Category</label>
+          <select
+            id="category"
+            name="category"
+            value={category}
+            onChange={onChange}
+            className={errors.category ? "input-error" : ""}
+            disabled={loading}
+          >
+            {categories.map((categoryOption) => (
+              <option key={categoryOption} value={categoryOption}>
+                {categoryOption}
+              </option>
+            ))}
+          </select>
+          {errors.category && (
+            <span className="field-error">{errors.category}</span>
+          )}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor={activeTab === "write" ? "body" : undefined}>
+            Body
+          </label>
+
           <p className="markdown-help">
             Markdown supported: headings, bold, italics, lists, links, and code
             blocks.
           </p>
-          <textarea
-            id="body"
-            name="body"
-            value={body}
-            onChange={onChange}
-            placeholder="Write your post content here..."
-            rows="12"
-            className={errors.body ? "input-error" : ""}
-            disabled={loading}
-          />
+
+          <div className="markdown-tabs">
+            <button
+              type="button"
+              className={`markdown-tab ${activeTab === "write" ? "active" : ""}`}
+              onClick={() => setActiveTab("write")}
+              aria-pressed={activeTab === "write"}
+            >
+              Write
+            </button>
+
+            <button
+              type="button"
+              className={`markdown-tab ${activeTab === "preview" ? "active" : ""}`}
+              onClick={() => setActiveTab("preview")}
+              aria-pressed={activeTab === "preview"}
+            >
+              Preview
+            </button>
+          </div>
+
+          {activeTab === "write" ? (
+            <textarea
+              id="body"
+              name="body"
+              value={body}
+              onChange={onChange}
+              placeholder="Write your post content here..."
+              rows="12"
+              className={errors.body ? "input-error" : ""}
+              disabled={loading}
+            />
+          ) : (
+            <div className="markdown-preview post-detail-body">
+              {body.trim() ? (
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {body}
+                </ReactMarkdown>
+              ) : (
+                <p className="preview-placeholder">
+                  Nothing to preview yet. Write some content first.
+                </p>
+              )}
+            </div>
+          )}
+
           {errors.body && <span className="field-error">{errors.body}</span>}
         </div>
 

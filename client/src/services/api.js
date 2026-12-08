@@ -55,10 +55,11 @@ export const loginUser = async (email, password) => {
   }
 };
 
-// Get all posts
-export const getPosts = async () => {
+// Get all posts or filter by category
+export const getPosts = async (category = "All") => {
   try {
-    const response = await api.get("/posts");
+    const params = category === "All" ? {} : { category };
+    const response = await api.get("/posts", { params });
     return response.data;
   } catch (error) {
     console.error("Error fetching posts:", error);
@@ -77,10 +78,14 @@ export const getPostById = async (id) => {
   }
 };
 
-// Create a new post
-export const createPost = async (title, body) => {
+// Create a new post with a category
+export const createPost = async (title, body, category) => {
   try {
-    const response = await api.post("/posts", { title, body });
+    const response = await api.post("/posts", {
+      title,
+      body,
+      category,
+    });
     return response.data;
   } catch (error) {
     console.error("Error creating post:", error);
@@ -88,10 +93,14 @@ export const createPost = async (title, body) => {
   }
 };
 
-// Update a post
-export const updatePost = async (id, title, body) => {
+// Update a post and its category
+export const updatePost = async (id, title, body, category) => {
   try {
-    const response = await api.put(`/posts/${id}`, { title, body });
+    const response = await api.put(`/posts/${id}`, {
+      title,
+      body,
+      category,
+    });
     return response.data;
   } catch (error) {
     console.error("Error updating post:", error);
