@@ -7,7 +7,7 @@
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
 }
 
-.post-form h2 {
+.post-form>h2 {
     margin: 0 0 2rem 0;
     color: #282c34;
     font-size: 2rem;
@@ -26,7 +26,8 @@
 }
 
 .form-group input,
-.form-group textarea {
+.form-group textarea,
+.form-group select {
     width: 100%;
     padding: 0.75rem;
     border: 2px solid #e0e0e0;
@@ -34,17 +35,31 @@
     font-size: 1rem;
     font-family: inherit;
     transition: border-color 0.3s;
+    box-sizing: border-box;
 }
 
 .form-group input:focus,
-.form-group textarea:focus {
+.form-group textarea:focus,
+.form-group select:focus {
     outline: none;
     border-color: #61dafb;
 }
 
 .form-group input.input-error,
-.form-group textarea.input-error {
+.form-group textarea.input-error,
+.form-group select.input-error {
     border-color: #d32f2f;
+}
+
+.form-group select {
+    background-color: white;
+    color: #282c34;
+    cursor: pointer;
+}
+
+.form-group select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .form-group textarea {
@@ -108,4 +123,67 @@
 .cancel-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* Markdown Help */
+
+.markdown-help {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 0.25rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+}
+
+/* Markdown Write and Preview Tabs */
+
+.markdown-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.markdown-tab {
+    padding: 0.75rem 1.25rem;
+    background-color: transparent;
+    color: #666;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.markdown-tab:hover {
+    color: #282c34;
+    background-color: #f4f4f4;
+}
+
+.markdown-tab.active {
+    color: #282c34;
+    border-bottom-color: #61dafb;
+}
+
+/* Markdown Preview Area */
+
+.markdown-preview {
+    min-height: 200px;
+    padding: 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 4px;
+    background-color: white;
+    overflow-wrap: break-word;
+    overflow-x: auto;
+    box-sizing: border-box;
+}
+
+.markdown-preview.post-detail-body {
+    margin-bottom: 0;
+}
+
+.preview-placeholder {
+    color: #999;
+    font-style: italic;
 }

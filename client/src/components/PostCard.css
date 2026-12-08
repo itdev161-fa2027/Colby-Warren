@@ -24,6 +24,17 @@
     font-size: 1.5rem;
 }
 
+.post-card .post-category {
+    display: inline-block;
+    background-color: #e3f7fc;
+    color: #176b87;
+    padding: 0.3rem 0.75rem;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
 .post-meta {
     display: flex;
     gap: 1rem;

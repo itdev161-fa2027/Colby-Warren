@@ -1,3 +1,5 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useState, useEffect, useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getPostById, deletePost } from "../services/api";
@@ -93,6 +95,11 @@ const PostDetail = () => {
       </button>
       <article className="post-detail">
         <h1>{post.title}</h1>
+
+        <span className="post-detail-category">
+          {post.category || "General"}
+        </span>
+
         <div className="post-detail-meta">
           <span className="post-detail-author">
             By {post.user?.name || "Unknown"}
@@ -102,9 +109,7 @@ const PostDetail = () => {
           </span>
         </div>
         <div className="post-detail-body">
-          {post.body.split("\n").map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.body}</ReactMarkdown>
         </div>
 
         {canModify && (

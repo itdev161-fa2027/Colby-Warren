@@ -9,6 +9,16 @@ import Post from "./models/Post.js";
 import auth from "./middleware/auth.js";
 import cors from "cors";
 
+// Valid post categories
+const categories = [
+  "Technology",
+  "Lifestyle",
+  "Tutorial",
+  "Sports",
+  "Gaming",
+  "General",
+];
+
 // Load environment variables
 dotenv.config();
 
@@ -162,13 +172,33 @@ app.post(
     }
   },
 );
+
 /**
  * @route   GET api/posts
- * @desc    Get all posts
+ * @desc    Get all posts or filter by category
  */
 app.get("/api/posts", async (req, res) => {
   try {
-    const posts = await Post.find()
+    const { category } = req.query;
+    let filter = {};
+
+    // Filter posts by category when selected
+    if (category && category !== "All") {
+      if (!categories.includes(category)) {
+        return res.status(400).json({ msg: "Invalid category" });
+      }
+
+      // Include older posts without a category under General
+      if (category === "General") {
+        filter = {
+          $or: [{ category: "General" }, { category: { $exists: false } }],
+        };
+      } else {
+        filter = { category };
+      }
+    }
+
+    const posts = await Post.find(filter)
       .populate("user", "name")
       .sort({ createDate: -1 });
 
@@ -178,6 +208,7 @@ app.get("/api/posts", async (req, res) => {
     res.status(500).send("Server error");
   }
 });
+
 /**
  * @route   GET api/posts/:id
  * @desc    Get single post
@@ -199,16 +230,20 @@ app.get("/api/posts/:id", async (req, res) => {
     res.status(500).send("Server error");
   }
 });
+
 /**
  * @route   POST api/posts
  * @desc    Create a post
  */
 app.post(
-  '/api/posts',
+  "/api/posts",
   [
     auth,
-    check('title', 'Title is required').not().isEmpty(),
-    check('body', 'Body is required').not().isEmpty(),
+    check("title", "Title is required").not().isEmpty(),
+    check("body", "Body is required").not().isEmpty(),
+    check("category", "Please select a valid category")
+      .isString()
+      .isIn(categories),
   ],
   async (req, res) => {
     const errors = validationResult(req);
@@ -217,36 +252,41 @@ app.post(
     }
 
     try {
-      const { title, body } = req.body;
+      const { title, body, category } = req.body;
 
       const newPost = new Post({
         user: req.user.id,
         title,
         body,
+        category,
       });
 
       const post = await newPost.save();
 
       // Populate user data before returning
-      await post.populate('user', 'name');
+      await post.populate("user", "name");
 
       res.json(post);
     } catch (error) {
       console.error(error.message);
-      res.status(500).send('Server error');
+      res.status(500).send("Server error");
     }
-  }
+  },
 );
+
 /**
  * @route   PUT api/posts/:id
  * @desc    Update a post
  */
 app.put(
-  '/api/posts/:id',
+  "/api/posts/:id",
   [
     auth,
-    check('title', 'Title is required').not().isEmpty(),
-    check('body', 'Body is required').not().isEmpty(),
+    check("title", "Title is required").not().isEmpty(),
+    check("body", "Body is required").not().isEmpty(),
+    check("category", "Please select a valid category")
+      .isString()
+      .isIn(categories),
   ],
   async (req, res) => {
     const errors = validationResult(req);
@@ -255,61 +295,63 @@ app.put(
     }
 
     try {
-      const { title, body } = req.body;
+      const { title, body, category } = req.body;
 
       const post = await Post.findById(req.params.id);
 
       if (!post) {
-        return res.status(404).json({ msg: 'Post not found' });
+        return res.status(404).json({ msg: "Post not found" });
       }
 
       // Check if user owns the post
       if (post.user.toString() !== req.user.id) {
-        return res.status(401).json({ msg: 'User not authorized' });
+        return res.status(401).json({ msg: "User not authorized" });
       }
 
       post.title = title;
       post.body = body;
+      post.category = category;
 
       await post.save();
-      await post.populate('user', 'name');
+      await post.populate("user", "name");
 
       res.json(post);
     } catch (error) {
       console.error(error.message);
-      if (error.kind === 'ObjectId') {
-        return res.status(404).json({ msg: 'Post not found' });
+      if (error.kind === "ObjectId") {
+        return res.status(404).json({ msg: "Post not found" });
       }
-      res.status(500).send('Server error');
+      res.status(500).send("Server error");
     }
-  }
+  },
 );
+
 /**
  * @route   DELETE api/posts/:id
  * @desc    Delete a post
  */
-app.delete('/api/posts/:id', auth, async (req, res) => {
+app.delete("/api/posts/:id", auth, async (req, res) => {
   try {
     const post = await Post.findById(req.params.id);
 
     if (!post) {
-      return res.status(404).json({ msg: 'Post not found' });
+      return res.status(404).json({ msg: "Post not found" });
     }
 
     // Check if user owns the post
     if (post.user.toString() !== req.user.id) {
-      return res.status(401).json({ msg: 'User not authorized' });
+      return res.status(401).json({ msg: "User not authorized" });
     }
 
     await Post.findByIdAndDelete(req.params.id);
 
-    res.json({ msg: 'Post removed' });
+    res.json({ msg: "Post removed" });
   } catch (error) {
     console.error(error.message);
-    if (error.kind === 'ObjectId') {
-      return res.status(404).json({ msg: 'Post not found' });
+    if (error.kind === "ObjectId") {
+      return res.status(404).json({ msg: "Post not found" });
     }
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
